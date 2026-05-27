@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="content-card p-4 mb-4">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">Detection Result</h4>
+                    <p class="text-secondary mb-0">Original image and AI processed image comparison.</p>
+                </div>
+                <a href="{% url 'detector:dashboard' %}" class="btn btn-outline-primary mt-3 mt-md-0">
+                    <i class="bi bi-arrow-left me-2"></i> Dashboard
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h6 class="fw-semibold mb-3">Original Image</h6>
+                    <img src="{{ detection.uploaded_image.url }}" alt="Original image" class="result-preview">
+                </div>
+                <div class="col-md-6">
+                    <h6 class="fw-semibold mb-3">Processed Image</h6>
+                    <img src="{{ detection.result_image.url }}" alt="Processed image" class="result-preview">
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card p-4">
+            <h5 class="fw-bold mb-3">Processing Steps Summary</h5>
+            <div class="row g-3">
+                {% for step in processing_steps %}
+                    <div class="col-md-6">
+                        <div class="border rounded-4 p-3 h-100 bg-light-subtle">
+                            <span class="badge text-bg-light border mb-2">Step {{ forloop.counter }}</span>
+                            <div>{{ step }}</div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="content-card p-4">
+            <h5 class="fw-bold mb-4">Detection Summary</h5>
+
+            <div class="mb-3">
+                <div class="small-label mb-2">Status</div>
+                {% if detection.car_detected %}
+                    <span class="badge text-bg-success fs-6 px-3 py-2">Car Detected</span>
+                {% else %}
+                    <span class="badge text-bg-danger fs-6 px-3 py-2">No Car Found</span>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <div class="small-label mb-1">Number of Cars Detected</div>
+                <div class="fs-3 fw-bold">{{ detection.car_count }}</div>
+            </div>
+
+            <div class="mb-3">
+                <div class="small-label mb-1">Confidence Score</div>
+                <div class="fs-5 fw-semibold">
+                    {% if detection.confidence_score %}
+                        {{ detection.confidence_score|floatformat:2 }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="small-label mb-1">Uploaded Time</div>
+                <div>{{ detection.uploaded_at|date:"d M Y, h:i A" }}</div>
+            </div>
+
+            <div class="alert {% if detection.car_detected %}alert-success{% else %}alert-danger{% endif %} mb-0">
+                {% if detection.car_detected %}
+                    The system detected actual car objects and ignored all other object classes.
+                {% else %}
+                    No actual car was detected. Other vehicles or objects were ignored by the system.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

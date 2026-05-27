@@ -1,0 +1,21 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Django runtime files
+db.sqlite3
+media/
+
+# Local environment files
+.env
+.venv/
+venv/
+
+# YOLO model weights are downloaded automatically by ultralytics
+*.pt
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

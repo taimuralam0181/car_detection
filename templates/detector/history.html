@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-card p-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Detection History</h4>
+            <p class="text-secondary mb-0">All uploaded images and car detection results.</p>
+        </div>
+        <a href="{% url 'detector:dashboard' %}" class="btn btn-primary mt-3 mt-md-0">
+            <i class="bi bi-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Uploaded Image</th>
+                    <th>Result Image</th>
+                    <th>Status</th>
+                    <th>Cars</th>
+                    <th>Confidence</th>
+                    <th>Uploaded At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history_list %}
+                    <tr>
+                        <td>#{{ item.id }}</td>
+                        <td>
+                            <img src="{{ item.uploaded_image.url }}" alt="Uploaded image" width="80" class="rounded border">
+                        </td>
+                        <td>
+                            {% if item.result_image %}
+                                <img src="{{ item.result_image.url }}" alt="Result image" width="80" class="rounded border">
+                            {% else %}
+                                <span class="text-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.car_detected %}
+                                <span class="badge text-bg-success">Car Detected</span>
+                            {% else %}
+                                <span class="badge text-bg-danger">No Car Found</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.car_count }}</td>
+                        <td>
+                            {% if item.confidence_score %}
+                                {{ item.confidence_score|floatformat:2 }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>{{ item.uploaded_at|date:"d M Y, h:i A" }}</td>
+                        <td>
+                            <a href="{% url 'detector:result' item.id %}" class="btn btn-sm btn-outline-primary">View Result</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-secondary py-5">No history found yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

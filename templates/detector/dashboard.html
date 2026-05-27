@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="dashboard-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small-label">Total Uploaded Images</div>
+                    <h2 class="fw-bold mt-2 mb-0">{{ total_uploaded_images }}</h2>
+                </div>
+                <div class="metric-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-images"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dashboard-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small-label">Total Car Detected Count</div>
+                    <h2 class="fw-bold mt-2 mb-0">{{ total_car_detected_count }}</h2>
+                </div>
+                <div class="metric-icon bg-success-subtle text-success">
+                    <i class="bi bi-car-front-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dashboard-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small-label">Total No-Car Count</div>
+                    <h2 class="fw-bold mt-2 mb-0">{{ total_no_car_count }}</h2>
+                </div>
+                <div class="metric-icon bg-danger-subtle text-danger">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="content-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1">Upload Detection</h4>
+                    <p class="text-secondary mb-0">Upload an image to detect only cars.</p>
+                </div>
+                <span class="badge text-bg-light border">JPG / JPEG / PNG</span>
+            </div>
+
+            <form method="post" action="{% url 'detector:upload_detection' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="upload-zone mb-3">
+                    <label class="form-label fw-semibold" for="{{ form.uploaded_image.id_for_label }}">Choose Image</label>
+                    {{ form.uploaded_image }}
+                    <div class="form-text mt-2">Only car detection is allowed. Other objects will be ignored.</div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-cloud-arrow-up me-2"></i> Upload and Detect
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-xl-7">
+        <div class="content-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1">Recent Detection History</h4>
+                    <p class="text-secondary mb-0">Latest processed images and results.</p>
+                </div>
+                <a href="{% url 'detector:history' %}" class="btn btn-outline-primary btn-sm">View All</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Status</th>
+                            <th>Cars</th>
+                            <th>Confidence</th>
+                            <th>Uploaded At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_history %}
+                            <tr>
+                                <td>#{{ item.id }}</td>
+                                <td>
+                                    {% if item.car_detected %}
+                                        <span class="badge text-bg-success">Car Detected</span>
+                                    {% else %}
+                                        <span class="badge text-bg-danger">No Car Found</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.car_count }}</td>
+                                <td>
+                                    {% if item.confidence_score %}
+                                        {{ item.confidence_score|floatformat:2 }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.uploaded_at|date:"d M Y, h:i A" }}</td>
+                                <td>
+                                    <a href="{% url 'detector:result' item.id %}" class="btn btn-sm btn-outline-secondary">Result</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-secondary py-4">No detection history available yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
